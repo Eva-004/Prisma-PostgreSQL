@@ -1,0 +1,33 @@
+import { Router } from "express";
+import prisma from "../lib/prisma";
+
+const router = Router();
+
+router.post("/", async (req, res) => {
+  const data = await prisma.orders.create({ data: req.body });
+  res.status(201).json(data);
+});
+
+router.get("/", async (req, res) => {
+  res.json(await prisma.orders.findMany());
+});
+
+router.get("/:id", async (req, res) => {
+  res.json(await prisma.orders.findUnique({ where: { id: req.params.id } }));
+});
+
+router.patch("/:id", async (req, res) => {
+  res.json(
+    await prisma.orders.update({
+      where: { id: req.params.id },
+      data: req.body,
+    }),
+  );
+});
+
+router.delete("/:id", async (req, res) => {
+  await prisma.orders.delete({ where: { id: req.params.id } });
+  res.json({ message: "Deleted" });
+});
+
+export default router;
